@@ -41,7 +41,7 @@ services:
       AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE: /secrets/jwt
       AUTHELIA_SESSION_SECRET_FILE: /secrets/session
       AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE: /secrets/storage
-      TZ: <FILL:TZ>   # e.g. America/New_York — keep accurate; TOTP is time-based
+      TZ: America/New_York   # keep accurate; TOTP is time-based
     networks:
       - proxy
 

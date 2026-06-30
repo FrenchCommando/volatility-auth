@@ -8,9 +8,9 @@
 # then paste the full $argon2id$... string below.
 
 users:
-  <FILL:USERNAME>:                  # your login name, e.g. martial
-    displayname: <FILL:DISPLAY_NAME>   # e.g. Martial
-    password: "<FILL:ARGON2_HASH>"     # paste the full $argon2id$... string
-    email: <FILL:EMAIL>                # e.g. you@example.com
+  frenchcommando:                  # your login name
+    displayname: FrenchCommando
+    password: "<FILL:ARGON2_HASH>"     # paste the full $argon2id$... string (generated on the Pi, SETUP §3)
+    email: martialren@gmail.com
     groups:
       - admins

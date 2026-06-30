@@ -9,7 +9,7 @@ log:
   level: info
 
 totp:
-  issuer: <FILL:PARENT_DOMAIN>   # e.g. example.com — shown in your authenticator app
+  issuer: volatility.fit   # shown in your authenticator app
 
 authentication_backend:
   # File backend: single user, provisioned by hand, no signup / no reset flows.
@@ -25,19 +25,21 @@ access_control:
   default_policy: deny
   rules:
     # Invariant 7: the auth portal host MUST bypass, or it deadlocks its own login.
-    - domain: <FILL:APP_HOST>   # the Authelia portal host, e.g. auth.example.com
+    - domain: auth.volatility.fit   # the Authelia portal host
       policy: bypass
     # Invariant 7: at least one two_factor rule. This is ALSO what surfaces the
     # TOTP enrollment screen — with only one_factor rules it never offers setup.
-    - domain: <FILL:APP_HOST>   # a protected app, e.g. app.example.com
+    - domain: whoami.volatility.fit   # a protected app (traefik/whoami verifier)
+      policy: two_factor
+    - domain: data.volatility.fit   # fixings-service (deployed from its own repo)
       policy: two_factor
 
 session:
   # Invariant 4: domain + authelia_url are ALWAYS the external public domain,
   # never an internal name (they are browser-facing).
   cookies:
-    - domain: <FILL:PARENT_DOMAIN>            # e.g. example.com — scopes the SSO cookie
-      authelia_url: https://<FILL:APP_HOST>   # the portal URL, e.g. https://auth.example.com
+    - domain: volatility.fit            # scopes the SSO cookie
+      authelia_url: https://auth.volatility.fit   # the portal URL
 
 storage:
   # encryption_key comes from AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE.

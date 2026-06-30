@@ -239,10 +239,23 @@ fixed:
 5. **Bring up the sample app:** `cd sample-app && docker compose up -d`.
 6. **Verify** (see §7).
 
-**arm64 note:** the Pi is arm64. `authelia/authelia` and `nginx` publish arm64 —
-fine. If the sample app builds its own image, it MUST target arm64 (build on the
-Pi, or `docker buildx --platform linux/arm64` from the desktop). A wrong-arch
-image fails at runtime with `exec format error`.
+**arch note — the Pi is NOT plain arm64:** the production Pi
+(`frenchcommando@raspberrypi`) has a **64-bit kernel but a 32-bit (armv7l)
+userspace** (`uname -m`=aarch64, `getconf LONG_BIT`=32), with old Docker 20.10.
+Consequences:
+- **Stock light images run fine, unchanged** — `authelia/authelia`, `nginx`,
+  `postgres`, `traefik/whoami` all have armv7 variants and just work. This whole
+  auth stack needs nothing special.
+- **An app that builds its own heavy image must NOT build on the Pi.** Docker
+  pulls armv7 wheels; a heavy-Python stack then compiles from source and can hit
+  hard walls (e.g. polars does not compile on 32-bit ARM at all). The supported
+  path is a **arm64 cross-build on a desktop**
+  (`docker buildx --platform linux/arm64`), `docker save` → `scp` → `docker load`
+  on the Pi, run with `security_opt: [seccomp=unconfined]` (old Docker SIGSYS's
+  arm64 under default seccomp). The 64-bit kernel runs the arm64 image natively;
+  the `platform … does not match host (linux/arm/v7)` warning is expected/benign.
+  See the `fixings-service` repo's `CLAUDE.md` for the full recipe.
+- A genuinely wrong-arch image still fails at runtime with `exec format error`.
 
 ---
 

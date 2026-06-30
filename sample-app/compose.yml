@@ -5,59 +5,23 @@ name: sample-app
 # that likewise joins `proxy` as external.
 #
 # Invariant 1: no host ports. Reachability comes from being on `proxy`.
-# Invariant 2: the app joins `proxy`; the db joins ONLY the private `internal`
-#   net — never `proxy` (a db on `proxy` widens the blast radius for nothing).
+#
+# FIRST BRING-UP: this runs traefik/whoami — a header-echo image used to verify
+# the auth chain (login → TOTP → Remote-User reaches the app), per SETUP §7.
+# No build, no database. To switch to a real app later, restore the build: +
+# db: + private `internal` network scaffold (see git history of this file) so
+# the db joins ONLY `internal`, never `proxy` (invariant 2).
 
 networks:
   proxy:
     external: true     # created by the auth stack; do NOT create it here
-  internal:
-    driver: bridge
 
 services:
   app:
-    build:
-      context: ./app           # your app + Dockerfile live in sample-app/app/
-      # arm64 (invariant per CLAUDE §6): build on the Pi (native), or cross-build
-      #   docker buildx build --platform linux/arm64 -t sample-app ./app
+    image: traefik/whoami        # echoes request headers — lets you eyeball Remote-User
     container_name: sample-app   # the name the docker nginx upstream resolves
     restart: unless-stopped
-    depends_on:
-      - db
     expose:
-      - "<FILL:APP_PORT>"        # internal only — NO published host port (invariant 1)
-    # The app reaches the db by container name on the `internal` net. Wiring is
-    # app-specific; a typical shape (uncomment + adapt to your app's env vars):
-    # environment:
-    #   DATABASE_URL: postgres://<FILL:DB_USER>@sample-app-db:5432/<FILL:DB_NAME>
-    #   DATABASE_PASSWORD_FILE: /run/secrets/db_password
-    # secrets:
-    #   - db_password
+      - "80"                     # internal only — NO published host port (invariant 1)
     networks:
-      - proxy        # so the docker nginx can reach it by name (NOT the db)
-      - internal     # so it can reach the db
-
-  # Private dependency — joins ONLY `internal`, never `proxy` (invariant 2).
-  db:
-    image: <FILL:DB_IMAGE>       # arm64-capable, e.g. postgres:alpine (pin a current tag)
-    container_name: sample-app-db
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: <FILL:DB_NAME>     # e.g. sampleapp
-      POSTGRES_USER: <FILL:DB_USER>   # e.g. sampleapp
-      # Password via *_FILE — the value is generated on the Pi, never committed
-      # (same philosophy as Authelia's secrets). See SETUP §5.
-      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
-    secrets:
-      - db_password
-    volumes:
-      - db-data:/var/lib/postgresql/data
-    networks:
-      - internal     # private — never proxy
-
-secrets:
-  db_password:
-    file: ./secrets/db_password   # gitignored; created on the Pi (SETUP §5)
-
-volumes:
-  db-data:
+      - proxy        # so the docker nginx can reach it by name
