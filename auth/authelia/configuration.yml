@@ -33,6 +33,10 @@ access_control:
       policy: two_factor
     - domain: data.volatility.fit   # fixings-service (deployed from its own repo)
       policy: two_factor
+    - domain: fit.volatility.fit
+      policy: two_factor
+    - domain: cos.volatility.fit   # pyamcos explainer
+      policy: two_factor
     - domain: trade.volatility.fit  # theta-trading control plane (Windows PC over LAN)
       policy: two_factor
 
