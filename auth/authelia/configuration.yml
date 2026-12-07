@@ -33,6 +33,8 @@ access_control:
       policy: two_factor
     - domain: data.volatility.fit   # fixings-service (deployed from its own repo)
       policy: two_factor
+    - domain: trade.volatility.fit  # theta-trading control plane (Windows PC over LAN)
+      policy: two_factor
 
 session:
   # Invariant 4: domain + authelia_url are ALWAYS the external public domain,
