@@ -279,6 +279,12 @@ Edge server blocks for all of them are in `/etc/nginx/sites-enabled/volatility-a
 block passes `Upgrade: $http_upgrade` and `Connection: $http_connection`, and the docker side uses
 the `$connection_upgrade` map in `00-maps.conf`.
 
+`trade.conf` also includes `conf.d/trade-token.inc` (on the Pi only, gitignored, mode 600): one
+`proxy_set_header X-API-Token "<THETA_API_TOKEN>";` line, after the Authelia auth_request, so the
+theta-trading control plane gets its API token only on requests that passed two_factor and the
+phone never types it. Write it with LF line endings. If the token changes in theta-trading's
+`config/.env`, rewrite the file and `docker exec auth-nginx-1 nginx -s reload`.
+
 ---
 
 ## 7. Verification (put in SETUP.md)
