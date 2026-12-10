@@ -263,7 +263,7 @@ Consequences:
 
 The Pi runs a **copy** of `auth/` in `~/homelab-auth/auth/` (not a git checkout). Every change made
 there must land in this repo too, and the repo is never copied over the Pi wholesale: diff first.
-As of 2026-12-06 the two match (except `users_database.yml` and `secrets/`, which stay on the Pi).
+As of 2026-12-09 the two match (except `users_database.yml` and `secrets/`, which stay on the Pi).
 
 | Host | Policy | docker nginx | Upstream | Edge cert |
 |---|---|---|---|---|
@@ -273,6 +273,9 @@ As of 2026-12-06 the two match (except `users_database.yml` and `secrets/`, whic
 | fit.volatility.fit | two_factor | `fit.conf` | fit-service:8000 | `fit.volatility.fit` |
 | cos.volatility.fit | two_factor | `cos.conf` | pyamcos:8000 | `cos.volatility.fit` |
 | trade.volatility.fit | two_factor | `trade.conf` | 192.168.1.10:8080 (Windows PC, LAN) | `trade.volatility.fit` |
+| rough.volatility.fit | two_factor | `rough.conf` | rough-vol:80 (static, `~/rough-vol`) | `rough.volatility.fit` |
+| sniper.volatility.fit | two_factor | `sniper.conf` | sniper:80 (static, `~/sniper`) | `sniper.volatility.fit` |
+| prediction.volatility.fit | two_factor | `prediction.conf` | prediction:8000 (prediction-markets repo, `~/prediction-markets`) | `prediction.volatility.fit` |
 
 Edge server blocks for all of them are in `/etc/nginx/sites-enabled/volatility-auth` on the Pi
 (hand-authored, certbot-managed TLS). `trade` is the only one with a WebSocket (`/ws/live`): its edge

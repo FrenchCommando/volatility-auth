@@ -39,6 +39,12 @@ access_control:
       policy: two_factor
     - domain: trade.volatility.fit  # theta-trading control plane (Windows PC over LAN)
       policy: two_factor
+    - domain: rough.volatility.fit  # rough-vol research write-up (static)
+      policy: two_factor
+    - domain: sniper.volatility.fit  # quote-capture write-up (static)
+      policy: two_factor
+    - domain: prediction.volatility.fit  # prediction-market monitor (prediction-markets repo)
+      policy: two_factor
 
 session:
   # Invariant 4: domain + authelia_url are ALWAYS the external public domain,
